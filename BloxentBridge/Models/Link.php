@@ -55,6 +55,19 @@ class Link extends Model
         return Line::of($this->server);
     }
 
+    public const array PARTS = ['files', 'databases', 'backups', 'schedules', 'helpers', 'settings'];
+
+    /** The pages of the server that its owner finds in the shop. An older Bridge in the panel has none. @return list<string> */
+    public function parts(): array
+    {
+        if ($this->state !== self::READY || $this->held || $this->service?->status !== Service::STATUS_ACTIVE || ! isset($this->there['most'])) {
+            return [];
+        }
+        $line = rescue(fn () => $this->line(), null, false);
+
+        return $line === null ? [] : array_values(array_filter(self::PARTS, fn (string $one): bool => $line->on("part_$one") && ($this->there['most'][$one] ?? 1) > 0));
+    }
+
     public function name(): string
     {
         return (string) ($this->there['name'] ?? $this->what['name'] ?? $this->number);

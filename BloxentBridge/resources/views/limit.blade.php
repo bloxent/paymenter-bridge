@@ -1,0 +1,1 @@
+<p class="bx-quiet">{{ __('bxbridge::t.used_of', ['used' => $used, 'most' => $most]) }}@if ($used >= $most && $grows) · <a class="bx-link" href="{{ route('services.upgrade', $id) }}" wire:navigate>{{ __('bxbridge::t.more_room') }}</a>@endif</p>

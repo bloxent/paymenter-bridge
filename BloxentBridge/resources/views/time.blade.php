@@ -1,0 +1,1 @@
+@if ($at)<bdi><time datetime="{{ $at }}" x-data x-text="new Date($el.dateTime).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'medium', timeStyle: 'short' })">{{ \Illuminate\Support\Carbon::parse($at)->isoFormat('lll') }}</time></bdi>@endif

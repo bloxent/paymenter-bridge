@@ -25,13 +25,13 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\HtmlString;
 use Livewire\Livewire;
-use Paymenter\Extensions\Servers\BloxentBridge\Livewire\Panel;
+use Paymenter\Extensions\Servers\BloxentBridge\Livewire\{Backups, Databases, Files, Helpers, Panel, Schedules, Settings};
 use Paymenter\Extensions\Servers\BloxentBridge\Models\Link;
 
 #[ExtensionMeta(
     name: 'Bridge',
     description: 'Your shop and your Pterodactyl panel as one: buying makes the server, one sign-in for both, and customers run their server from the shop.',
-    version: '1.0.0',
+    version: '1.1.0',
     author: 'Bloxent by Zrzur',
     url: 'https://github.com/bloxent/paymenter-bridge',
     icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiBmaWxsPSJub25lIj48cGF0aCBkPSJNMTQgODRDMzAgMjYgOTggMjYgMTE0IDg0IiBzdHJva2U9IiNGMkFCNjIiIHN0cm9rZS13aWR0aD0iMTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik00MCA1MlY4MiIgc3Ryb2tlPSIjRkZEOEFFIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik02NCA0NFY4MiIgc3Ryb2tlPSIjRkZEOEFFIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik04OCA1MlY4MiIgc3Ryb2tlPSIjRkZEOEFFIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjxyZWN0IHg9IjQiIHk9IjgyIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjE0IiByeD0iNyIgZmlsbD0iIzhFODdFMCIvPjxyZWN0IHg9IjE2IiB5PSIxMDAiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgcng9IjUiIGZpbGw9IiM1NzUxOTkiLz48cmVjdCB4PSI5NCIgeT0iMTAwIiB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHJ4PSI1IiBmaWxsPSIjNTc1MTk5Ii8+PC9zdmc+',
@@ -47,6 +47,7 @@ class BloxentBridge extends Server
             ['name' => 'days', 'type' => 'number', 'label' => 'Days before a server is deleted', 'default' => 7, 'required' => false, 'min_value' => 0, 'max_value' => 90, 'description' => 'When a service ends, its server is switched off, the customer gets a letter, and after these days it is deleted.'],
             ['name' => 'signin', 'type' => 'checkbox', 'label' => 'Come from the panel without signing in again', 'default' => true, 'required' => false, 'description' => 'Only for people who connected both accounts, never for your team or for accounts with a second factor.'],
             ['name' => 'console', 'type' => 'checkbox', 'label' => 'Customers see the console in the shop', 'default' => true, 'required' => false],
+            ...array_map(fn (string $one, string $label): array => ['name' => "part_$one", 'type' => 'checkbox', 'label' => $label, 'default' => true, 'required' => false], Link::PARTS, ['Customers manage files in the shop', 'Customers manage databases in the shop', 'Customers manage backups in the shop', 'Customers manage schedules in the shop', 'Customers let others help on their server in the shop', 'Customers change name and start values in the shop']),
             ['name' => 'design', 'type' => 'checkbox', 'label' => 'The shop wears the design of the panel', 'default' => true, 'required' => false, 'description' => 'When both have our theme Roost. It is joined by itself, as long as the theme has no code of its own in the shop.'],
             ['name' => 'by', 'type' => 'placeholder', 'label' => new HtmlString('Bloxent by Zrzur. How it works stands in the <a class="text-primary-600" href="https://github.com/bloxent/paymenter-bridge" target="_blank" rel="noopener">description</a>.')],
         ];
@@ -69,7 +70,9 @@ class BloxentBridge extends Server
     {
         View::addNamespace('bxbridge', __DIR__.'/resources/views');
         Lang::addNamespace('bxbridge', __DIR__.'/lang');
-        Livewire::component('bxbridge.panel', Panel::class);
+        foreach (['panel' => Panel::class, 'files' => Files::class, 'databases' => Databases::class, 'backups' => Backups::class, 'schedules' => Schedules::class, 'helpers' => Helpers::class, 'settings' => Settings::class] as $name => $class) {
+            Livewire::component("bxbridge.$name", $class);
+        }
         Gate::policy(Link::class, Policy::class);
         RateLimiter::for('bxbridge', fn (Request $request): Limit => Limit::perMinute(40)->by('bxbridge|'.($request->user()?->id ?? $request->ip())));
         require __DIR__.'/routes/web.php';
@@ -226,12 +229,14 @@ class BloxentBridge extends Server
 
     public function getActions(Service $service, $settings = [], $properties = []): array
     {
-        return Link::of($service) ? [['type' => 'view', 'name' => 'server', 'label' => __('bxbridge::t.server')]] : [];
+        $link = Link::of($service);
+
+        return $link ? array_map(fn (string $one): array => ['type' => 'view', 'name' => $one, 'label' => __("bxbridge::t.$one")], ['server', ...$link->parts()]) : [];
     }
 
     public function getView(Service $service, $settings, $properties, $view)
     {
-        return view('bxbridge::view', ['service' => $service]);
+        return view('bxbridge::view', ['service' => $service, 'part' => in_array($view, Link::PARTS, true) ? $view : 'panel']);
     }
 
     private function link(Service $service): Link

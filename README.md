@@ -11,6 +11,9 @@ This is the half for the shop. The other half is [Bridge for the panel](https://
 ## What your customers get
 
 - Their server on the page of its service: address, load, start, stop, restart and the console
+- **Everything about the server without leaving the shop:** files with an editor and uploads, databases, backups, schedules, helpers, start values and a new installation
+- Schedules in plain words ("every day at 04:00"), and rights for helpers as whole areas, not as forty single boxes
+- A file that was changed in the meantime is never written over without a question
 - One button into the panel, without signing in again
 - A choice of game, name and start values when they buy, only as far as you allow
 - A letter when the server is ready, and one before it is deleted
@@ -34,6 +37,48 @@ In English, Arabic, German, French, Spanish, Russian and Chinese.
 Address, load, start, stop and one button into the panel, without signing in again.
 
 ![A service page with a running game server](art/page.webp)
+
+### Files, without leaving the shop
+
+Folders, uploads by dropping them on the page, packing, unpacking, copies and SFTP.
+
+![The files of a game server in the shop](art/files.webp)
+
+### Change a file where it lies
+
+When the game or a friend changed the file in the meantime, nobody's work is lost: the page asks which one stays.
+
+![A text editor with the settings of a game](art/edit.webp)
+
+### Things that happen by themselves
+
+Choose a day and a time in plain words. Restart, start, stop, a backup or a command, one after the other.
+
+![The schedules of a game server: a restart every night and a backup every week](art/schedules.webp)
+
+### Backups
+
+Make them, keep them, download them and put them back.
+
+![The backups of a game server](art/backups.webp)
+
+### Databases
+
+With address, user and a password that is only shown when somebody asks for it.
+
+![Two databases of a game server](art/databases.webp)
+
+### Friends who help
+
+Invite somebody and say in plain words what they may use.
+
+![The helpers of a game server and what each may use](art/helpers.webp)
+
+### Name and start values
+
+Switches, lists and text, by the rules of the game. The version of Java too.
+
+![The name and the start values of a game server](art/settings.webp)
 
 ### Every server that belongs to a service
 
@@ -71,6 +116,12 @@ The queue and the scheduler of Paymenter have to run, as for Paymenter itself.
 Open **Bridge, Move in**. For each product you first see which services were found in the panel. A server only moves when its number **and** the address of its customer fit. Nothing changes on a server, and you can go back by choosing the old server for the product again.
 CPU pinning, dedicated IP and port ranges are not taken over. The page tells you when a product uses them.
 
+## What customers may do in the shop
+
+Every page of a server can be switched off for your whole panel: Admin area, **Servers**, your Bridge. Without the console, schedules cannot send commands either. Databases and backups only show when the product has room for them. The panel itself decides what is possible, with its own rights, limits and records, as if the owner of the server had pressed the button there. These pages need Bridge 1.1 in the panel too; with an older one, the shop shows what it showed before.
+
+Uploads and downloads go straight between the browser and the machine the server runs on, with a link that holds for minutes. When your shop uses https, that machine has to as well.
+
 ## Product options
 
 Name an option of Paymenter `memory`, `disk`, `cpu` or `backups`, and it wins over the number in the product.
@@ -83,6 +134,6 @@ Name an option of Paymenter `memory`, `disk`, `cpu` or `backups`, and it wins ov
 
 ## Tests
 
-`tests/run.sh <container>` runs them against a pretended panel, silence at every step included. `tests/live.sh` uses a real local panel: it buys, runs, pauses and deletes. Never on a shop with customers.
+`tests/run.sh <container>` runs them against a pretended panel, silence at every step included. `tests/live.sh` uses a real local panel: it buys, runs, pauses and deletes. `tests/pages.sh` presses every button of the pages of a server on a real panel. Never on a shop with customers.
 
 Bloxent by Zrzur. See `LICENSE`.
