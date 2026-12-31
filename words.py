@@ -1,0 +1,67 @@
+# words.py: the words of the shop half. Order: en, ar, de, es, fr, ru, zh.
+import os
+L = ['en', 'ar', 'de', 'es', 'fr', 'ru', 'zh']
+W = {
+'server': ('Server', 'الخادم', 'Server', 'Servidor', 'Serveur', 'Сервер', '服务器'),
+'game': ('Game', 'اللعبة', 'Spiel', 'Juego', 'Jeu', 'Игра', '游戏'),
+'name': ('Name of the server', 'اسم الخادم', 'Name des Servers', 'Nombre del servidor', 'Nom du serveur', 'Название сервера', '服务器名称'),
+'name_wrong': ('Give your server a name.', 'اختر اسماً لخادمك.', 'Gib deinem Server einen Namen.', 'Ponle un nombre a tu servidor.', 'Donne un nom à ton serveur.', 'Дайте серверу название.', '请为服务器命名。'),
+'full': ('There is no place left for this server at the moment. Please try again later or write to us.', 'لا مكان متاح لهذا الخادم حالياً. حاول لاحقاً أو راسلنا.', 'Für diesen Server ist gerade kein Platz. Versuche es später noch einmal oder schreib uns.', 'Ahora no queda sitio para este servidor. Prueba más tarde o escríbenos.', 'Il n’y a plus de place pour ce serveur pour le moment. Réessaie plus tard ou écris-nous.', 'Сейчас для этого сервера нет места. Попробуйте позже или напишите нам.', '目前没有空位放置此服务器，请稍后再试或联系我们。'),
+'making': ('Being set up', 'قيد التجهيز', 'Wird eingerichtet', 'Preparándose', 'En préparation', 'Настраивается', '正在创建'),
+'making_help': ('Your server is being made. You can leave this page, we write to you when it is ready.', 'يجري تجهيز خادمك. يمكنك مغادرة الصفحة، وسنراسلك عندما يصبح جاهزاً.', 'Dein Server wird gerade erstellt. Du kannst die Seite verlassen, wir schreiben dir, wenn er bereit ist.', 'Estamos creando tu servidor. Puedes salir de esta página, te escribimos cuando esté listo.', 'Ton serveur est en cours de création. Tu peux quitter la page, nous t’écrivons quand il est prêt.', 'Ваш сервер создаётся. Страницу можно закрыть, мы напишем, когда он будет готов.', '正在创建您的服务器。您可以离开此页面，准备好后我们会通知您。'),
+'stuck': ('This takes longer than usual. We are on it, you do not have to do anything.', 'يستغرق الأمر أطول من المعتاد. نحن نعمل عليه، ولا يلزمك فعل شيء.', 'Das dauert länger als sonst. Wir kümmern uns darum, du musst nichts tun.', 'Tarda más de lo normal. Estamos en ello, no tienes que hacer nada.', 'C’est plus long que d’habitude. Nous nous en occupons, tu n’as rien à faire.', 'Это длится дольше обычного. Мы этим занимаемся, от вас ничего не нужно.', '所需时间比平时长。我们正在处理，您无需操作。'),
+'installs': ('Being installed', 'قيد التثبيت', 'Wird installiert', 'Instalándose', 'En cours d’installation', 'Устанавливается', '正在安装'),
+'installs_help': ('The game is being installed. This usually takes a few minutes.', 'يجري تثبيت اللعبة، ويستغرق ذلك عادة بضع دقائق.', 'Das Spiel wird installiert. Das dauert meist ein paar Minuten.', 'El juego se está instalando. Suele tardar unos minutos.', 'Le jeu est en cours d’installation. Cela prend en général quelques minutes.', 'Игра устанавливается. Обычно это занимает несколько минут.', '正在安装游戏，通常需要几分钟。'),
+'failed': ('Installation failed', 'فشل التثبيت', 'Installation fehlgeschlagen', 'La instalación ha fallado', 'L’installation a échoué', 'Установка не удалась', '安装失败'),
+'failed_help': ('Open the panel and install the server again, or write to us.', 'افتح اللوحة وأعد تثبيت الخادم، أو راسلنا.', 'Öffne das Panel und installiere den Server neu, oder schreib uns.', 'Abre el panel e instala el servidor de nuevo, o escríbenos.', 'Ouvre le panel et réinstalle le serveur, ou écris-nous.', 'Откройте панель и установите сервер заново или напишите нам.', '请打开面板重新安装服务器，或联系我们。'),
+'restoring': ('A backup is being put back', 'تجري استعادة نسخة احتياطية', 'Eine Sicherung wird eingespielt', 'Se está restaurando una copia', 'Une sauvegarde est en cours de restauration', 'Восстанавливается резервная копия', '正在恢复备份'),
+'held': ('Paused', 'موقوف مؤقتاً', 'Pausiert', 'En pausa', 'En pause', 'Приостановлен', '已暂停'),
+'ending': ('Switched off', 'متوقف', 'Abgeschaltet', 'Apagado', 'Éteint', 'Выключен', '已关闭'),
+'ending_help': ('The service has ended. On :day the server is deleted with everything on it.', 'انتهت الخدمة. سيُحذف الخادم وكل ما عليه في :day.', 'Der Dienst ist beendet. Am :day wird der Server mit allem darauf gelöscht.', 'El servicio ha terminado. El :day se borra el servidor con todo lo que contiene.', 'Le service est terminé. Le :day, le serveur est supprimé avec tout son contenu.', 'Услуга завершена. :day сервер будет удалён со всем содержимым.', '服务已结束。服务器及其全部内容将于 :day 删除。'),
+'ended': ('Deleted', 'محذوف', 'Gelöscht', 'Borrado', 'Supprimé', 'Удалён', '已删除'),
+'silent_short': ('No answer', 'لا إجابة', 'Keine Antwort', 'Sin respuesta', 'Pas de réponse', 'Нет ответа', '无响应'),
+'silent_help': ('We cannot see the state at the moment. Your server is not affected by that.', 'لا يمكننا رؤية الحالة الآن. هذا لا يؤثر في خادمك.', 'Wir sehen den Zustand gerade nicht. Deinen Server betrifft das nicht.', 'Ahora no podemos ver el estado. A tu servidor no le afecta.', 'Nous ne voyons pas l’état pour le moment. Ton serveur n’en est pas affecté.', 'Сейчас состояние не видно. На ваш сервер это не влияет.', '目前无法查看状态，这不影响您的服务器。'),
+'is_running': ('Running', 'يعمل', 'Läuft', 'En marcha', 'En marche', 'Работает', '运行中'),
+'is_starting': ('Starting', 'يبدأ التشغيل', 'Startet', 'Iniciando', 'Démarre', 'Запускается', '正在启动'),
+'is_stopping': ('Stopping', 'يتوقف', 'Wird gestoppt', 'Deteniéndose', 'S’arrête', 'Останавливается', '正在停止'),
+'is_offline': ('Off', 'متوقف', 'Aus', 'Apagado', 'Éteint', 'Выключен', '已关闭'),
+'start': ('Start', 'تشغيل', 'Starten', 'Iniciar', 'Démarrer', 'Запустить', '启动'),
+'restart': ('Restart', 'إعادة التشغيل', 'Neu starten', 'Reiniciar', 'Redémarrer', 'Перезапустить', '重启'),
+'stop': ('Stop', 'إيقاف', 'Stoppen', 'Detener', 'Arrêter', 'Остановить', '停止'),
+'kill': ('Force stop', 'إيقاف فوري', 'Sofort beenden', 'Forzar parada', 'Forcer l’arrêt', 'Остановить сразу', '强制停止'),
+'kill_ask': ('Stop it at once? What is not saved is lost.', 'إيقافه فوراً؟ سيضيع ما لم يُحفظ.', 'Sofort beenden? Was nicht gespeichert ist, geht verloren.', '¿Pararlo de golpe? Lo que no esté guardado se pierde.', 'L’arrêter tout de suite ? Ce qui n’est pas enregistré est perdu.', 'Остановить сразу? Несохранённое пропадёт.', '立即停止？未保存的内容将会丢失。'),
+'address': ('Address', 'العنوان', 'Adresse', 'Dirección', 'Adresse', 'Адрес', '地址'),
+'copy': ('Copy', 'نسخ', 'Kopieren', 'Copiar', 'Copier', 'Копировать', '复制'),
+'copied': ('Copied', 'تم النسخ', 'Kopiert', 'Copiado', 'Copié', 'Скопировано', '已复制'),
+'since': ('Running for', 'يعمل منذ', 'Läuft seit', 'En marcha desde hace', 'En marche depuis', 'Работает уже', '已运行'),
+'cpu': ('Processor', 'المعالج', 'Prozessor', 'Procesador', 'Processeur', 'Процессор', '处理器'),
+'memory': ('Memory', 'الذاكرة', 'Arbeitsspeicher', 'Memoria', 'Mémoire', 'Память', '内存'),
+'disk': ('Disk', 'القرص', 'Festplatte', 'Disco', 'Disque', 'Диск', '磁盘'),
+'panel': ('Open the panel', 'افتح اللوحة', 'Panel öffnen', 'Abrir el panel', 'Ouvrir le panel', 'Открыть панель', '打开面板'),
+'console': ('Console', 'وحدة التحكم', 'Konsole', 'Consola', 'Console', 'Консоль', '控制台'),
+'console_close': ('Close the console', 'أغلق وحدة التحكم', 'Konsole schließen', 'Cerrar la consola', 'Fermer la console', 'Закрыть консоль', '关闭控制台'),
+'console_empty': ('Nothing here yet.', 'لا شيء هنا بعد.', 'Noch nichts hier.', 'Aún no hay nada.', 'Rien pour l’instant.', 'Пока ничего нет.', '暂无内容。'),
+'command': ('Command for the server', 'أمر للخادم', 'Befehl an den Server', 'Orden para el servidor', 'Commande pour le serveur', 'Команда серверу', '服务器命令'),
+'send': ('Send', 'أرسل', 'Senden', 'Enviar', 'Envoyer', 'Отправить', '发送'),
+'did_start': ('The server starts', 'الخادم يبدأ التشغيل', 'Der Server startet', 'El servidor se inicia', 'Le serveur démarre', 'Сервер запускается', '服务器正在启动'),
+'did_stop': ('The server stops', 'الخادم يتوقف', 'Der Server wird gestoppt', 'El servidor se detiene', 'Le serveur s’arrête', 'Сервер останавливается', '服务器正在停止'),
+'did_restart': ('The server restarts', 'الخادم يعيد التشغيل', 'Der Server startet neu', 'El servidor se reinicia', 'Le serveur redémarre', 'Сервер перезапускается', '服务器正在重启'),
+'did_kill': ('The server was stopped', 'أُوقف الخادم', 'Der Server wurde beendet', 'El servidor se ha parado', 'Le serveur a été arrêté', 'Сервер остановлен', '服务器已停止'),
+'did_send': ('Sent', 'أُرسل', 'Gesendet', 'Enviado', 'Envoyé', 'Отправлено', '已发送'),
+'silent': ('The server cannot be reached right now. Try it again in a moment.', 'لا يمكن الوصول إلى الخادم الآن. حاول بعد قليل.', 'Der Server ist gerade nicht erreichbar. Versuche es gleich noch einmal.', 'Ahora no se puede llegar al servidor. Prueba en un momento.', 'Le serveur est injoignable pour le moment. Réessaie dans un instant.', 'Сервер сейчас недоступен. Попробуйте чуть позже.', '目前无法连接服务器，请稍后再试。'),
+'busy': ('Something is being done on this server. Wait a moment.', 'هناك عمل جارٍ على هذا الخادم. انتظر قليلاً.', 'An diesem Server wird gerade gearbeitet. Warte einen Moment.', 'Se está trabajando en este servidor. Espera un momento.', 'Une opération est en cours sur ce serveur. Attends un instant.', 'На сервере что-то выполняется. Подождите немного.', '此服务器正在执行操作，请稍候。'),
+'slow': ('That was a lot at once. Wait a minute.', 'هذا كثير دفعة واحدة. انتظر دقيقة.', 'Das war viel auf einmal. Warte eine Minute.', 'Demasiado de una vez. Espera un minuto.', 'Cela fait beaucoup d’un coup. Attends une minute.', 'Слишком много сразу. Подождите минуту.', '操作过于频繁，请等待一分钟。'),
+'join': ('One sign-in for both', 'دخول واحد للاثنين', 'Eine Anmeldung für beide', 'Un solo acceso para los dos', 'Une seule connexion pour les deux', 'Один вход для обоих', '一次登录，两处通用'),
+'join_help': ('Connect your account here with the one in the panel. You sign in there once more, and from then on you get in with one click.', 'اربط حسابك هنا بحسابك في اللوحة. تسجّل الدخول هناك مرة أخيرة، وبعدها تدخل بنقرة واحدة.', 'Verbinde dein Konto hier mit dem im Panel. Du meldest dich dort noch einmal an, danach kommst du mit einem Klick hinein.', 'Conecta tu cuenta de aquí con la del panel. Entras allí una vez más y después llegas con un clic.', 'Relie ton compte ici à celui du panel. Tu t’y connectes une dernière fois, puis un clic suffit.', 'Свяжите аккаунт здесь с аккаунтом в панели. Войдите там ещё раз, и дальше хватит одного нажатия.', '将此处的账户与面板账户关联。您只需在那里再登录一次，之后点一下即可进入。'),
+'join_go': ('Connect', 'اربط', 'Verbinden', 'Conectar', 'Relier', 'Связать', '关联'),
+'joined': ('Both accounts are connected.', 'تم ربط الحسابين.', 'Beide Konten sind verbunden.', 'Las dos cuentas están conectadas.', 'Les deux comptes sont reliés.', 'Оба аккаунта связаны.', '两个账户已关联。'),
+'late': ('That did not work. Please connect once more.', 'لم ينجح ذلك. اربط مرة أخرى.', 'Das hat nicht geklappt. Bitte verbinde noch einmal.', 'No ha funcionado. Conéctalas otra vez.', 'Cela n’a pas fonctionné. Recommence la liaison.', 'Не получилось. Свяжите ещё раз.', '未成功，请重新关联。'),
+'taken': ('One of the two accounts is already connected with another one. Write to us if that is wrong.', 'أحد الحسابين مرتبط بحساب آخر بالفعل. راسلنا إن كان ذلك خطأ.', 'Eines der beiden Konten ist schon mit einem anderen verbunden. Schreib uns, wenn das nicht stimmt.', 'Una de las dos cuentas ya está conectada con otra. Escríbenos si no es correcto.', 'L’un des deux comptes est déjà relié à un autre. Écris-nous si c’est une erreur.', 'Один из аккаунтов уже связан с другим. Напишите нам, если это ошибка.', '其中一个账户已与其他账户关联。如有误请联系我们。'),
+}
+here = os.path.dirname(os.path.abspath(__file__)) + '/BloxentBridge/lang/'
+for at, l in enumerate(L):
+    os.makedirs(here + l, exist_ok=True)
+    lines = [f"    '{key}' => '{said[at]}'," for key, said in W.items() if len(said) == 7 and "'" not in said[at]]
+    assert len(lines) == len(W), (l, [k for k, s in W.items() if len(s) != 7 or "'" in s[at]])
+    open(here + l + '/t.php', 'w', encoding='utf8', newline='\n').write("<?php\n\nreturn [\n" + '\n'.join(lines) + "\n];\n")
+print(len(W), 'words')

@@ -1,0 +1,88 @@
+# Bridge for Paymenter
+
+Your shop and your Pterodactyl panel as one. People buy here, their server is made there, and one sign-in opens both.
+
+<!-- cover -->
+![Bridge for Paymenter: your shop and your panel as one](art/cover.png)
+<!-- /cover -->
+
+This is the half for the shop. The other half is [Bridge for the panel](https://github.com/bloxent/bridge). You need both, with Paymenter 1.6 and Pterodactyl 2.
+
+## What your customers get
+
+- Their server on the page of its service: address, load, start, stop, restart and the console
+- One button into the panel, without signing in again
+- A choice of game, name and start values when they buy, only as far as you allow
+- A letter when the server is ready, and one before it is deleted
+
+In English, Arabic, German, French, Spanish, Russian and Chinese.
+
+## What it takes care of
+
+- **Never two servers for one order.** Every step is written down first. When the panel is silent, the order waits and is tried again.
+- **Full is full.** Nobody can buy a server that has no room.
+- **Not paid** means paused. Once it is paid, the server is open again.
+- **No sudden deletion.** When a service ends, the server is paused and deleted days later, seven unless you choose otherwise. You see the list before, and can keep a server or delete it at once.
+- More memory, disk or processor after an upgrade, on the same server.
+- A service that goes to another customer takes its server along.
+
+<!-- pictures -->
+## In pictures
+
+### The server on the page of its service
+
+Address, load, start, stop and one button into the panel, without signing in again.
+
+![A service page with a running game server](art/page.webp)
+
+### Every server that belongs to a service
+
+See what is paid, what is in use and what will be deleted, before it happens.
+
+![The list of servers in the admin area](art/servers.webp)
+
+### Move in with what you have
+
+Servers that exist in your panel already are joined to services. Nothing is made anew.
+
+![The page to join existing servers with services](art/move.webp)
+
+### In Arabic and on a phone
+
+<img src="art/arabic.webp" width="66%" alt="The same page in Arabic, from right to left"> <img src="art/phone.webp" width="26%" alt="The same page on a phone">
+
+<!-- /pictures -->
+
+## Set it up
+
+<!-- way -->
+The short way is one press on our page [Bloxent](https://github.com/bloxent/paymenter-bloxent), or `blx shop install bridge` on the command line. By hand:
+<!-- /way -->
+
+1. In the panel: install Bridge, open it in the admin area and make a code.
+2. Put the folder `BloxentBridge` into `extensions/Servers` of your Paymenter.
+3. Admin area, **Servers**, new, **Bridge**. Paste the code and press the button that tests the connection.
+4. Make a product that uses it, and choose games, places and sizes.
+
+The queue and the scheduler of Paymenter have to run, as for Paymenter itself.
+
+## You already sell with the link that Paymenter brings along?
+
+Open **Bridge, Move in**. For each product you first see which services were found in the panel. A server only moves when its number **and** the address of its customer fit. Nothing changes on a server, and you can go back by choosing the old server for the product again.
+CPU pinning, dedicated IP and port ranges are not taken over. The page tells you when a product uses them.
+
+## Product options
+
+Name an option of Paymenter `memory`, `disk`, `cpu` or `backups`, and it wins over the number in the product.
+
+## Good to know
+
+- There is no last backup before a server is deleted.
+- An upgrade changes the size, not the game.
+- One service is one server. A quantity above one is refused.
+
+## Tests
+
+`tests/run.sh <container>` runs them against a pretended panel, silence at every step included. `tests/live.sh` uses a real local panel: it buys, runs, pauses and deletes. Never on a shop with customers.
+
+Bloxent by Zrzur. See `LICENSE`.
