@@ -20,6 +20,7 @@ return [
     'ended' => 'Deleted',
     'silent_short' => 'No answer',
     'silent_help' => 'We cannot see the state at the moment. Your server is not affected by that.',
+    'places' => '{1} One place is left|[2,*] :n places are left',
     'is_running' => 'Running',
     'is_starting' => 'Starting',
     'is_stopping' => 'Stopping',
@@ -56,7 +57,6 @@ return [
     'joined' => 'Both accounts are connected.',
     'late' => 'That did not work. Please connect once more.',
     'taken' => 'One of the two accounts is already connected with another one. Write to us if that is wrong.',
-    // ---- The pages of a server
     'files' => 'Files',
     'databases' => 'Databases',
     'backups' => 'Backups',

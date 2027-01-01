@@ -20,6 +20,7 @@ return [
     'ended' => 'Borrado',
     'silent_short' => 'Sin respuesta',
     'silent_help' => 'Ahora no podemos ver el estado. A tu servidor no le afecta.',
+    'places' => '{1} Queda una plaza|[2,*] Quedan :n plazas',
     'is_running' => 'En marcha',
     'is_starting' => 'Iniciando',
     'is_stopping' => 'Deteniéndose',
@@ -56,7 +57,6 @@ return [
     'joined' => 'Las dos cuentas están conectadas.',
     'late' => 'No ha funcionado. Conéctalas otra vez.',
     'taken' => 'Una de las dos cuentas ya está conectada con otra. Escríbenos si no es correcto.',
-    // ---- The pages of a server
     'files' => 'Archivos',
     'databases' => 'Bases de datos',
     'backups' => 'Copias de seguridad',

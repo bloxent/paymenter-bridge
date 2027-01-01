@@ -20,6 +20,7 @@ return [
     'ended' => '已删除',
     'silent_short' => '无响应',
     'silent_help' => '目前无法查看状态，这不影响您的服务器。',
+    'places' => '{1} 还剩 1 个名额|[2,*] 还剩 :n 个名额',
     'is_running' => '运行中',
     'is_starting' => '正在启动',
     'is_stopping' => '正在停止',
@@ -56,7 +57,6 @@ return [
     'joined' => '两个账户已关联。',
     'late' => '未成功，请重新关联。',
     'taken' => '其中一个账户已与其他账户关联。如有误请联系我们。',
-    // ---- The pages of a server
     'files' => '文件',
     'databases' => '数据库',
     'backups' => '备份',

@@ -7,6 +7,7 @@ use App\Classes\Extension\Server;
 use App\Events\Invoice as InvoiceEvent;
 use App\Events\Service as ServiceEvent;
 use App\Helpers\ExtensionHelper;
+use App\Livewire\Products\{Checkout, Show};
 use App\Models\Invoice;
 use App\Models\Product;
 use App\Models\Service;
@@ -28,10 +29,12 @@ use Livewire\Livewire;
 use Paymenter\Extensions\Servers\BloxentBridge\Livewire\{Backups, Databases, Files, Helpers, Panel, Schedules, Settings};
 use Paymenter\Extensions\Servers\BloxentBridge\Models\Link;
 
+use function Livewire\on;
+
 #[ExtensionMeta(
     name: 'Bridge',
     description: 'Your shop and your Pterodactyl panel as one: buying makes the server, one sign-in for both, and customers run their server from the shop.',
-    version: '1.1.0',
+    version: '1.2.0',
     author: 'Bloxent by Zrzur',
     url: 'https://github.com/bloxent/paymenter-bridge',
     icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiBmaWxsPSJub25lIj48cGF0aCBkPSJNMTQgODRDMzAgMjYgOTggMjYgMTE0IDg0IiBzdHJva2U9IiNGMkFCNjIiIHN0cm9rZS13aWR0aD0iMTAiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik00MCA1MlY4MiIgc3Ryb2tlPSIjRkZEOEFFIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik02NCA0NFY4MiIgc3Ryb2tlPSIjRkZEOEFFIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik04OCA1MlY4MiIgc3Ryb2tlPSIjRkZEOEFFIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjxyZWN0IHg9IjQiIHk9IjgyIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjE0IiByeD0iNyIgZmlsbD0iIzhFODdFMCIvPjxyZWN0IHg9IjE2IiB5PSIxMDAiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgcng9IjUiIGZpbGw9IiM1NzUxOTkiLz48cmVjdCB4PSI5NCIgeT0iMTAwIiB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHJ4PSI1IiBmaWxsPSIjNTc1MTk5Ii8+PC9zdmc+',
@@ -42,8 +45,13 @@ class BloxentBridge extends Server
 
     public function getConfig($values = []): array
     {
+        // All fields are always returned: what is not returned is not kept.
         return [
-            ['name' => 'code', 'type' => 'password', 'label' => 'Code of the panel', 'required' => true, 'encrypted' => true, 'description' => 'In your panel, install the extension Bridge, open it in the admin area and make a code. It can make and delete servers: give it to nobody.'],
+            ['name' => 'way', 'type' => 'select', 'label' => 'Your panel', 'options' => ['code' => 'Pterodactyl 2 with Bridge', 'keys' => 'Pterodactyl 1 or Pelican, with keys'], 'default' => 'code', 'required' => true, 'live' => true, 'description' => 'With Bridge in the panel people also sign in only once for both, and shop and panel can wear one design.'],
+            ['name' => 'url', 'type' => 'text', 'label' => 'Address of the panel', 'required' => false, 'placeholder' => 'https://panel.example.com', 'description' => 'Only for keys.'],
+            ['name' => 'app_key', 'type' => 'password', 'label' => 'Application key', 'required' => false, 'encrypted' => true, 'description' => 'Only for keys. In the admin area of the panel under Application API: read and write for servers and users, read for everything else.'],
+            ['name' => 'client_key', 'type' => 'password', 'label' => 'Key of an administrator', 'required' => false, 'encrypted' => true, 'description' => 'Only for keys. From the account of an administrator under API Credentials. With it the shop shows files, backups, console and the rest. Give it to nobody.'],
+            ['name' => 'code', 'type' => 'password', 'label' => 'Code of the panel', 'required' => false, 'encrypted' => true, 'description' => 'In your panel, install the extension Bridge, open it in the admin area and make a code. It can make and delete servers: give it to nobody.'],
             ['name' => 'days', 'type' => 'number', 'label' => 'Days before a server is deleted', 'default' => 7, 'required' => false, 'min_value' => 0, 'max_value' => 90, 'description' => 'When a service ends, its server is switched off, the customer gets a letter, and after these days it is deleted.'],
             ['name' => 'signin', 'type' => 'checkbox', 'label' => 'Come from the panel without signing in again', 'default' => true, 'required' => false, 'description' => 'Only for people who connected both accounts, never for your team or for accounts with a second factor.'],
             ['name' => 'console', 'type' => 'checkbox', 'label' => 'Customers see the console in the shop', 'default' => true, 'required' => false],
@@ -76,6 +84,12 @@ class BloxentBridge extends Server
         Gate::policy(Link::class, Policy::class);
         RateLimiter::for('bxbridge', fn (Request $request): Limit => Limit::perMinute(40)->by('bxbridge|'.($request->user()?->id ?? $request->ip())));
         require __DIR__.'/routes/web.php';
+        on('render', fn ($component) => $component instanceof Show || $component instanceof Checkout ? function (string $html, callable $replace) use ($component): void {
+            $free = rescue(fn (): ?int => $this->places($component->product), null);
+            if ($free !== null && ($at = strrpos($html, '</')) !== false) {
+                $replace(substr($html, 0, $at).view('bxbridge::places', ['free' => $free])->render().substr($html, $at));
+            }
+        } : null);
         // What is paid changed: the panel hears it within a minute.
         Event::listen(function (ServiceEvent\Updated $event): void {
             $service = $event->service;
@@ -140,6 +154,7 @@ class BloxentBridge extends Server
             $many('ask', 'What the customer fills in', $open, 'Asked when buying. The rules of the game in the panel are checked at once.'),
             $many('ports_for', 'Values that need a port of their own', $keys, 'For games with more than one port, like the query port. Each gets a port that is not in use.'),
             ['name' => 'values', 'type' => 'textarea', 'label' => 'Values you fix', 'required' => false, 'placeholder' => 'MINECRAFT_VERSION=latest', 'description' => 'One in a line, KEY=value. The customer cannot change them when buying.'],
+            $number('tell', 'Say how many places are left from this number on', 0, ''),
             ['name' => 'start', 'type' => 'checkbox', 'label' => 'Start the server when it is installed', 'default' => true, 'required' => false],
         ];
     }
@@ -186,9 +201,31 @@ class BloxentBridge extends Server
     /** Nothing is sold that has no place. When the panel does not answer, the order waits for it. */
     private function full(Line $line, array $settings, int $egg): bool
     {
+        return $this->room($line, $settings, $egg, 20) < 1;
+    }
+
+    /** What the page of a product says about room. Null: nothing. A number of pieces set by hand that is smaller goes first, and the shop shows that one itself. */
+    private function places(?Product $product): ?int
+    {
+        if (! $product?->server_id || $product->server?->extension !== 'BloxentBridge') {
+            return null;
+        }
+        $settings = ExtensionHelper::settingsToArray($product->settings);
+        $from = (int) ($settings['tell'] ?? 0);
+        if ($from < 1) {
+            return null;
+        }
+        $free = $this->room(Line::of($product->server), $settings, (int) (((array) ($settings['eggs'] ?? []))[0] ?? 0), 120);
+
+        return $free > $from || $product->stock !== null && $product->stock <= $free ? null : max(0, $free);
+    }
+
+    /** How many of these servers still fit. A panel that does not answer counts as "enough": the order waits for it. */
+    private function room(Line $line, array $settings, int $egg, int $seconds): int
+    {
         $ask = ['egg' => $egg, 'size' => Keeper::size($settings, [])] + array_filter(['ports' => array_values((array) ($settings['ports_for'] ?? [])), 'nodes' => array_map(intval(...), array_values((array) ($settings['nodes'] ?? []))), 'locations' => array_map(intval(...), array_values((array) ($settings['locations'] ?? [])))]);
 
-        return Cache::remember('bxbridge-room:'.md5(serialize([$line->url, $ask])), 20, fn (): int => (int) rescue(fn () => $line->ask('room', $ask, 6)['room'], 1, false)) < 1;
+        return Cache::remember("bxbridge-room-$seconds:".md5(serialize([$line->url, $ask])), $seconds, fn (): int => (int) rescue(fn () => $line->ask('room', $ask, $seconds > 60 ? 3 : 6)['room'], 10_000, false));
     }
 
     public function createServer(Service $service, $settings, $properties): array

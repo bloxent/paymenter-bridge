@@ -1,0 +1,1 @@
+<div class="bx" style="margin-top: 1.25rem">@include('bxbridge::kit')<p class="bx-state {{ $free ? 'is-wait' : 'is-bad' }}">{{ $free ? trans_choice('bxbridge::t.places', $free, ['n' => $free]) : __('bxbridge::t.full') }}</p></div>

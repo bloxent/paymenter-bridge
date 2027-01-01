@@ -16,7 +16,7 @@ final class Line
 {
     private const string ADDRESS = '~^https?://[^\s/?#@]+(?:/[^\s?#@]*)?$~iD';
 
-    private function __construct(public readonly string $url, private readonly string $secret, public readonly ?int $id, private readonly array $settings) {}
+    private function __construct(public readonly string $url, private readonly string $secret, public readonly ?int $id, private readonly array $settings, private readonly ?Keys $keys = null) {}
 
     public static function of(?Server $server): self
     {
@@ -27,6 +27,9 @@ final class Line
 
     public static function from(array $settings, ?int $id = null): self
     {
+        if (($settings['way'] ?? 'code') === 'keys') {
+            return self::withKeys($settings, $id);
+        }
         $code = trim((string) ($settings['code'] ?? ''));
         $is = str_starts_with($code, 'bridge1.') ? json_decode((string) base64_decode(strtr(substr($code, 8), '-_', '+/'), true), true) : null;
         if (! is_array($is) || ! is_string($is['u'] ?? null) || ! is_string($is['s'] ?? null) || strlen($is['s']) < 40 || ! preg_match(self::ADDRESS, $is['u'])) {
@@ -34,6 +37,27 @@ final class Line
         }
 
         return new self(rtrim($is['u'], '/'), $is['s'], $id, $settings);
+    }
+
+    /** A panel without our half: Pterodactyl 1 or Pelican. */
+    private static function withKeys(array $settings, ?int $id): self
+    {
+        $url = rtrim(trim((string) ($settings['url'] ?? '')), '/');
+        [$app, $client] = [trim((string) ($settings['app_key'] ?? '')), trim((string) ($settings['client_key'] ?? ''))];
+        if (! preg_match(self::ADDRESS, $url)) {
+            throw new Refused('code', 'The address of the panel begins with https:// and ends without anything behind the name.');
+        }
+        if ($app === '' || $client === '') {
+            throw new Refused('code', 'Both keys are needed: one under Application API in the admin area, and one from the account of an administrator.');
+        }
+
+        return new self($url, hash('sha256', $app.$client), $id, $settings, new Keys($url, $app, $client, $id));
+    }
+
+    /** Can people who bought here be brought into the panel without signing in, and the other way round? */
+    public function whole(): bool
+    {
+        return $this->keys === null;
     }
 
     /** @return list<self> every panel this shop knows */
@@ -71,6 +95,9 @@ final class Line
         if (blank(config('settings'))) {
             throw new Silent('The settings of the shop are not there.');
         }
+        if ($this->keys) {
+            return ['ok' => true] + $this->keys->ask($word, $data, $seconds);
+        }
         // The panel listens to one shop only. A copy of it, for trying things out, must not reach the real servers.
         $body = json_encode(['from' => rtrim((string) config('app.url'), '/')] + $data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
         [$time, $once] = [(string) time(), bin2hex(random_bytes(16))];
@@ -101,6 +128,9 @@ final class Line
     /** Is this message from this panel, fresh, and here for the first time? */
     public function signed(Request $request, string $word): bool
     {
+        if ($this->keys) {
+            return false;
+        }
         [$time, $once, $sign] = array_map(fn (string $name): string => (string) $request->header("X-Bridge-$name"), ['Time', 'Once', 'Sign']);
         if (strlen($request->getContent()) > 20_000 || ! ctype_digit($time) || abs(time() - (int) $time) > 300 || ! preg_match('/^[0-9a-f]{32}$/D', $once)) {
             return false;
